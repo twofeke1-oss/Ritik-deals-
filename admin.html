@@ -1,0 +1,11 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ritik Deals Admin</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Ritik Deals — एडमिन पैनल</h1><section class="checkout"><form id="login"><h2>एडमिन लॉगिन</h2><label>पासवर्ड<input name="password" type="password" required></label><button class="button">लॉगिन</button></form>
+<form id="add"><h2>नया प्रोडक्ट जोड़ें</h2><label>नाम<input name="name" required></label><label>विवरण<input name="description"></label><label>कीमत (₹)<input name="price" type="number" min="0" required></label><label>कैटेगरी<input name="category" value="अन्य"></label><label>इमोजी या इमेज URL<input name="image" value="📦"></label><button class="button">प्रोडक्ट जोड़ें</button></form></section>
+<section><h2>ऑर्डर</h2><button class="button" id="refresh">ऑर्डर रिफ्रेश करें</button><div id="orders"></div><p id="status"></p></section></main>
+<script>
+const $=id=>document.getElementById(id);async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw Error(d.error||"त्रुटि");return d}
+$("login").onsubmit=async e=>{e.preventDefault();try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:new FormData(e.target).get("password")})});$("status").textContent="लॉगिन सफल।";loadOrders()}catch(x){$("status").textContent=x.message}};
+$("add").onsubmit=async e=>{e.preventDefault();try{const f=new FormData(e.target);await api("/api/admin/products",{method:"POST",body:JSON.stringify(Object.fromEntries(f))});$("status").textContent="प्रोडक्ट जोड़ दिया गया।";e.target.reset()}catch(x){$("status").textContent=x.message}};
+async function loadOrders(){try{const rows=await api("/api/admin/orders");$("orders").innerHTML=rows.map(o=>`<article class="product"><b>ऑर्डर #${o.id} — ₹${o.total}</b><p>${o.customer} · ${o.phone}</p><p>${o.address}</p><p>${o.items.map(x=>x.name+" × "+x.qty).join(", ")}</p><small>${o.created_at}</small></article>`).join("")||"अभी कोई ऑर्डर नहीं।"}catch(x){$("status").textContent=x.message}}
+$("refresh").onclick=loadOrders;
+</script></body></html>
